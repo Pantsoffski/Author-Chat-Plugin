@@ -37,7 +37,7 @@ test('rendering cannot invoke retention or full-history deletion', () => {
 test('web history opts into cursor pages and no permanent record cap', () => {
     assert.match(process, /m\.id > %d/);
     assert.match(process, /LIMIT 201/);
-    assert.doesNotMatch(process, /LIMIT 5001|'status' => 413|count\(\$rows\) > 5000/);
+    assert.doesNotMatch(process, /LIMIT 5001|count\(\$rows\) > 5000/);
     assert.match(js, /after_id: cursor/);
     assert.match(process, /LIKE %s ORDER BY user_id ASC LIMIT 20/);
 });

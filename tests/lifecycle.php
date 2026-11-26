@@ -46,6 +46,7 @@ if ($mode === 'seed') {
             $wpdb->insert($wpdb->prefix.'author_chat', array('user_id'=>1,'nickname'=>'Synthetic','content'=>'Lifecycle message','chat_room_id'=>0,'date'=>'2026-01-01 00:00:00'));
             update_option('author_chat_settings_val', 'legacy');
             update_option('author_chat_settings_future_legacy', 'owned');
+            update_option('acppauthorchat_review_prompt_1', 'shown', false);
             update_option('ac_lifecycle_keep', 'unrelated');
             update_option('author_chatting_keep', 'similar but unrelated');
             set_transient('author_chat_lifecycle', 'owned', DAY_IN_SECONDS);
@@ -71,6 +72,7 @@ foreach (get_site_option('ac_lifecycle_sites') as $site_id) {
         if ($mode === 'retained') {
             ac_lifecycle_assert(array_map('ac_lifecycle_rows', ac_lifecycle_tables()) === $snapshot['plugin'], 'Update/deactivation changed chat records');
             ac_lifecycle_assert(get_option('author_chat_settings_val') === 'legacy', 'Legacy setting lost');
+            ac_lifecycle_assert(get_option('acppauthorchat_review_prompt_1') === 'shown', 'Review state lost after update/deactivation');
         } elseif ($mode === 'removed') {
             foreach (ac_lifecycle_tables() as $table) {
                 ac_lifecycle_assert(!$wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))), 'Table left after uninstall');
@@ -82,6 +84,7 @@ foreach (get_site_option('ac_lifecycle_sites') as $site_id) {
         } elseif ($mode === 'reinstalled') {
             foreach (ac_lifecycle_tables() as $table) { ac_lifecycle_assert(ac_lifecycle_rows($table) === array(), 'Reinstall is not empty'); }
             ac_lifecycle_assert(get_option('author_chat_db_version') === '2.0' && (int)get_option('author_chat_settings') === 30 && get_option('author_chat_settings_val') === false, 'Reinstall defaults incorrect');
+            ac_lifecycle_assert(get_option('acppauthorchat_review_prompt_1') === false, 'Review state was restored after uninstall');
         } else { throw new Exception('Unknown lifecycle mode'); }
     } finally { if (is_multisite()) { restore_current_blog(); } }
 }

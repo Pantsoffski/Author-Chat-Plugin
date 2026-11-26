@@ -1,6 +1,7 @@
-"""HTTP smoke tests restricted to the existing localhost Author Chat WP 6.9/PHP 8.2 test container."""
+"""HTTP smoke tests restricted to disposable localhost Author Chat installations."""
 import http.cookiejar
 import json
+import os
 import re
 import secrets
 import subprocess
@@ -8,11 +9,17 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-CONTAINER = 'wp-env-authorchat-compat-f9dafc91-tests-cli-1'
-result = subprocess.run(['docker', 'exec', CONTAINER, 'wp', 'eval-file', 'wp-content/author-chat-test-harness/http-fixture.php'], capture_output=True, text=True, encoding='utf-8', check=True)
+CONTAINER = os.environ.get('AUTHOR_CHAT_HTTP_CONTAINER', 'wp-env-authorchat-compat-f9dafc91-tests-cli-1')
+INSTALLATIONS = {
+    'wp-env-authorchat-compat-f9dafc91-tests-cli-1': (8929, 'wp-content/author-chat-test-harness/http-fixture.php'),
+    'acpp-213-qa-floor-web-1': (8929, '/harness/http-fixture.php'),
+    'acpp-213-qa-rc-web-1': (8909, '/harness/http-fixture.php'),
+}
+port, fixture_path = INSTALLATIONS[CONTAINER]
+result = subprocess.run(['docker', 'exec', CONTAINER, 'wp', '--allow-root', 'eval-file', fixture_path], capture_output=True, text=True, encoding='utf-8', check=True)
 fixture = json.loads(result.stdout)
 base = fixture['base']
-assert base == 'http://localhost:8929'
+assert base == f'http://localhost:{port}'
 
 def request(client, path, data=None):
     payload = urllib.parse.urlencode(data).encode() if data is not None else None
@@ -73,8 +80,8 @@ for name, expected in [('owner',200), ('member',403)]:
 status, plugins = request(clients['owner'][0], '/wp-admin/plugins.php')
 assert status == 200 and 'admin.php?page=acppauthorchat-settings' in plugins
 status, script = request(clients['owner'][0], '/wp-content/plugins/author-chat/acppauthorchat_chat.js')
-assert status == 200 and 'Author Chat  v2.1.1' in script
+assert status == 200 and 'Author Chat  v2.1.3' in script
 anonymous = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 status, body = request(anonymous, '/wp-admin/admin-ajax.php', {'action':'acppauthorchat','function':'send','message':'blocked'})
 assert status == 400 and body.strip() == '0'
-print('PASS: HTTP settings slug, settings capability, plugin action link, JS 2.1.1 asset and anonymous AJAX denial')
+print('PASS: HTTP settings slug, settings capability, plugin action link, JS asset and anonymous AJAX denial')

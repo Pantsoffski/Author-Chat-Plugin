@@ -6,12 +6,13 @@ const root = path.resolve(__dirname, '..');
 const out = process.env.AUTHOR_CHAT_RELEASE_DIR
     ? path.resolve(process.env.AUTHOR_CHAT_RELEASE_DIR)
     : path.join(root, 'dist');
-const version = '2.1.2';
+const version = '2.1.3';
 const zip = path.join(out, `author-chat-${version}.zip`);
 if (fs.existsSync(zip)) throw new Error('Release ZIP already exists; preserve it for comparison.');
 const files = [
     'acppauthorchat-author-chat.php', 'acppauthorchat-process.php',
     'acppauthorchat-options.php', 'acppauthorchat-schema.php',
+    'class-acppauthorchat-review-prompt.php', 'acppauthorchat-review-prompt.css',
     'acppauthorchat_chat.js', 'acppauthorchat_author_chat_style.css',
     'index.php', 'uninstall.php', 'readme.txt', 'LICENSE', 'license-mit.txt', 'notifyauthorchat.wav',
     'assets/generate-notification.cjs',

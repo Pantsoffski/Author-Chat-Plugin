@@ -2,7 +2,7 @@
 // Generates synthetic credentials only for a loopback HTTP regression test.
 if (PHP_SAPI !== 'cli' || !defined('AUTHOR_CHAT_SYNTHETIC_TESTS') || AUTHOR_CHAT_SYNTHETIC_TESTS !== true ||
     !defined('AUTHOR_CHAT_INTEGRATION_ALLOWED') || AUTHOR_CHAT_INTEGRATION_ALLOWED !== true ||
-    DB_HOST !== 'tests-mysql' || get_option('siteurl') !== 'http://localhost:8929' ||
+    DB_HOST !== 'tests-mysql' || !in_array(get_option('siteurl'), array('http://localhost:8909', 'http://localhost:8929'), true) ||
     !defined('WP_DEBUG') || WP_DEBUG !== true || !has_filter('pre_wp_mail', '__return_false')) { exit(2); }
 if ((int)get_option('author_chat_settings_access_all_users') !== 1) { throw new Exception('HTTP fixture requires the test site default access setting'); }
 $fixture = array('base' => get_option('siteurl'), 'users' => array());

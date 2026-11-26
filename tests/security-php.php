@@ -323,6 +323,23 @@ foreach (array(0, 1, 5000, 5001, 50000) as $size) {
     });
 }
 
+run_case('oversized legacy history fails cleanly while cursor pages stay available', function () {
+    $db = $GLOBALS['wpdb'];
+    $content = str_repeat('a', 4000);
+    $db->history = array();
+    for ($id = 1; $id <= 2400; $id++) {
+        $row = history_row($id);
+        $row['content'] = $content;
+        $db->history[] = $row;
+    }
+    $request = array('function' => 'initiate', 'room_pressed_button_id' => '0');
+    $legacy = acppauthorchat_ajax_operation($request);
+    check(is_wp_error($legacy) && $legacy->get_error_code() === 'author_chat_history_too_large' && $legacy->get_error_data()['status'] === 413, 'oversized legacy response was allowed');
+    $page = acppauthorchat_ajax_operation($request + array('after_id' => '2200'));
+    check(!is_wp_error($page) && count($page['id']) === 200 && $page['next_id'] === '2400' && !$page['has_more'], 'cursor page after legacy rejection was incomplete');
+    check(!$db->writes, 'reading mutated history');
+});
+
 run_case('history pages cannot mix foreign rooms and membership is rechecked between pages', function () {
     $db = $GLOBALS['wpdb'];
     $db->history = array(history_row(1, 0), history_row(2, 12), history_row(3, 13), history_row(4, 12));
